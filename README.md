@@ -1,128 +1,142 @@
 # Adaptive Street Light Control Using Time and Environmental Illumination
 
-An Embedded C project based on the **LPC2148 ARM7 microcontroller** that controls a street-light LED using the Real-Time Clock (RTC) and ambient-light level measured through an LDR sensor. The project also provides an LCD interface, a 4×4 matrix keypad, and an external-interrupt-driven menu for adjusting RTC values.
+An Embedded C project using the **LPC2148 ARM7 microcontroller** to control a streetlight according to the time maintained by the Real-Time Clock (RTC) and ambient illumination measured by an LDR sensor. The project includes an LCD, a 4×4 matrix keypad, and an external interrupt to enter the RTC time-editing menu.
 
-## Overview
+## Project Overview
 
-Conventional streetlights may remain ON when sufficient natural light is available, resulting in avoidable power consumption. This project demonstrates an adaptive control approach that considers both the time of day and surrounding illumination.
-
-The LPC2148 maintains the current time using its RTC and reads the LDR voltage through its on-chip ADC. Based on the time window and the configured illumination threshold in the firmware, the controller switches the streetlight LED ON or OFF. The LCD displays the RTC time, measured LDR voltage, and LED status.
+The controller reads the current time from the LPC2148 RTC and measures the LDR sensor output through ADC0 channel 0. It compares the time and measured voltage against conditions defined in the firmware, then switches an active-low LED to represent the streetlight. A 16×2 LCD displays the time, LDR voltage, and LED status.
 
 ## Features
 
-- RTC-based timekeeping using the LPC2148 RTC peripheral.
-- LDR-based ambient-light measurement through ADC0 channel 0.
-- Automatic LED control based on time and ambient illumination.
-- 16×2 LCD display for time, LDR voltage, and LED status.
-- 4×4 matrix keypad interface.
-- External interrupt (EINT0) to enter the RTC editing menu.
-- Keypad-based editing of RTC hours, minutes, and seconds.
-- Input range checks for hours (0–23), minutes (0–59), and seconds (0–59).
+- RTC-based timekeeping and HH:MM:SS display.
+- LDR sensing through the LPC2148 10-bit ADC.
+- Automatic streetlight LED control based on time and ambient illumination.
+- 16×2 LCD status display.
+- 4×4 matrix keypad input.
+- EINT0 interrupt to open the RTC editing menu.
+- Keypad editing of hours, minutes, and seconds with range validation.
 
 ## Hardware Requirements
 
 | Component | Purpose |
 |---|---|
-| LPC2148 microcontroller board | Main controller |
-| LDR sensor | Detects surrounding illumination |
-| 16×2 LCD | Displays time, sensor voltage, and LED status |
-| 4×4 matrix keypad | User input for RTC editing |
-| Push button / interrupt input | Triggers the RTC editing menu through EINT0 |
-| LED | Represents the streetlight |
-| Buzzer | Listed in the project abstract requirements; buzzer control is not present in the current source files |
+| LPC2148 development board | Main controller |
+| LDR and voltage-divider circuit | Ambient-light sensing |
+| 16×2 LCD | Displays time, LDR voltage, and LED state |
+| 4×4 matrix keypad | RTC time input |
+| Push button / interrupt input | Triggers EINT0 |
+| LED with suitable current-limiting resistor/driver | Streetlight output |
+
+A buzzer is mentioned in the project description, but the current source code does not contain buzzer-control logic.
 
 ## Software Requirements
 
-- Embedded C
-- Keil µVision / Keil C compiler
-- Flash Magic (for programming the LPC2148)
-- LPC214x device header and supporting toolchain
+- Embedded C toolchain for LPC2148 (for example, Keil µVision)
+- LPC214x device header and startup support
+- Flash Magic or a compatible programmer for downloading the HEX file
 
 ## Working Principle
 
-1. **Initialization:** The program initializes the LCD, external interrupt, RTC, keypad, ADC, and LED output pin.
-2. **Time display:** The RTC time (HH:MM:SS) is continuously displayed on the LCD.
-3. **Illumination sensing:** The LDR signal is read using ADC0 channel 0. The 10-bit ADC result is converted to a voltage value.
-4. **Streetlight decision:** The firmware checks the RTC hour and measured LDR voltage. In the current implementation, the LED is switched ON when the time is between 6:00 PM and 6:59 AM and the measured ADC voltage is greater than 1.5 V. Otherwise, it is switched OFF.
-5. **RTC editing:** Pressing the external interrupt button on EINT0 sets an interrupt flag. The main program then opens a keypad menu to edit hours, minutes, or seconds.
-6. **LCD monitoring:** The LCD shows the current time on the first line and the LDR voltage and LED status on the second line.
+1. **Initialization:** The program initializes the LCD, EINT0, RTC, keypad, ADC, and LED GPIO.
+2. **Timekeeping:** The RTC provides the current hour, minute, and second values.
+3. **Light sensing:** ADC0 channel 0 samples the LDR voltage. The 10-bit ADC result is converted to a voltage using a 3.3 V reference.
+4. **Decision:** The firmware checks the time and LDR voltage to determine whether the streetlight LED should be ON or OFF.
+5. **RTC editing:** Pressing the EINT0 input sets a flag in the interrupt service routine. The main loop then opens a keypad menu for editing hours, minutes, or seconds.
+6. **Display:** The LCD shows the RTC time on line 1 and the measured voltage and LED state on line 2.
 
-> **Implementation note:** The supplied abstract describes user-configurable streetlight ON/OFF scheduling. In the current repository code, the keypad menu edits RTC hours, minutes, and seconds; the streetlight time window (6 PM to 7 AM) and LDR threshold (1.5 V) are fixed in `led_status.c`. Separate user-configurable ON/OFF schedule editing is not currently implemented in the uploaded source files.
+### Current control conditions
+
+The current implementation in `firmware/led_status.c` turns the active-low LED ON only when both conditions are true:
+
+- The RTC hour is greater than 17 or less than 7 (6:00 PM through 6:59 AM).
+- The measured LDR voltage is greater than 1.5 V.
+
+Otherwise, the LED is turned OFF. These are fixed firmware conditions, not values configurable through the keypad.
+
+> **Abstract versus implementation:** The project description refers to configurable streetlight ON/OFF schedules. The current keypad menu edits RTC hours, minutes, and seconds only. Separate user-configurable streetlight ON/OFF schedule settings are not implemented in the source files currently present.
 
 ## Repository Structure
 
+All embedded source and header files are grouped in the `firmware/` directory. The README remains at the repository root.
+
+```text
+street-light-control-/
+├── README.md
+└── firmware/
+    ├── maiin.c
+    ├── funs.c
+    ├── led_status.c
+    ├── edit.c
+    ├── eint.c
+    ├── kpm2.c
+    ├── lcd.c
+    ├── delay.c
+    ├── defines.h
+    ├── types.h
+    ├── funs.h
+    ├── edit.h
+    ├── eint.h
+    ├── led_status.h
+    ├── kpm.h
+    ├── kpm_defines.h
+    ├── lcd.h
+    ├── lcd_definesh.h
+    └── delay.h
+```
+
+### File descriptions
+
 | File | Description |
 |---|---|
-| `maiin.c` | Main program; initializes peripherals and runs the control loop |
-| `funs.c` | RTC initialization, ADC initialization and conversion, RTC LCD display, and timer setup |
-| `edit.c` | Keypad menu for editing RTC hours, minutes, and seconds |
-| `eint.c` | EINT0 configuration and interrupt service routine |
-| `kpm2.c` | 4×4 keypad scanning and numeric input functions |
-| `kpm.h`, `kpm_defines.h` | Keypad function declarations and row/column pin definitions |
-| `lcd.c` | LCD initialization and display functions |
-| `lcd.h`, `lcd_definesh.h` | LCD declarations, commands, and pin definitions |
+| `maiin.c` | Main application loop and peripheral initialization |
+| `funs.c` | RTC and ADC initialization, ADC conversion, RTC LCD display, and Timer0 setup |
 | `led_status.c` | LDR threshold and time-based LED control |
-| `delay.c`, `delay.h` | Software delay routines |
-| `defines.h` | GPIO bit and byte manipulation macros |
-| `types.h` | Data types, clock definitions, and Timer0 macros |
-| `funs.h`, `edit.h` | Function declarations |
+| `edit.c` | Keypad menu for editing RTC time |
+| `eint.c` | EINT0 configuration and interrupt service routine |
+| `kpm2.c` | 4×4 keypad scanning and numeric input handling |
+| `lcd.c` | LCD initialization and display utility functions |
+| `delay.c` | Software delay routines |
+| Header files | Function declarations, pin definitions, data types, and macros |
 
 ## Pin Configuration
 
-The following pin assignments are defined in the current source files:
+Pin assignments below are taken from the current source/header definitions. Verify them against the actual circuit before powering the board.
 
-| Function | LPC2148 pin / configuration |
+| Function | LPC2148 pin |
 |---|---|
 | Streetlight LED | P0.0 (active-low) |
-| EINT0 button input | P0.1 |
+| EINT0 input | P0.1 |
 | LDR analog input | P0.27 / AD0.0 |
 | LCD data bus | P0.8–P0.15 |
 | LCD RS | P0.16 |
 | LCD RW | P0.17 |
-| LCD EN | P0.17 as currently defined in `lcd_definesh.h` |
+| LCD EN | P0.17 (as currently defined in `lcd_definesh.h`) |
 | Keypad rows | P1.16–P1.19 |
 | Keypad columns | P1.20–P1.23 |
 
-**Hardware check:** The current `lcd_definesh.h` assigns both LCD RW and LCD EN to P0.17. Verify the actual wiring and correct the pin definition before hardware operation if this is unintended.
+**Hardware issue to check:** The current `lcd_definesh.h` defines both `LCD_RW` and `LCD_EN` as pin 17. This may be an unintended pin conflict. Confirm the LCD wiring and correct the definitions if necessary before testing.
 
-## Build and Program
+## Build and Programming
 
 1. Clone or download this repository.
-2. Open Keil µVision and create or open an LPC2148 project.
-3. Add the repository's C source files to the project:
-   - `maiin.c`
-   - `funs.c`
-   - `edit.c`
-   - `eint.c`
-   - `kpm2.c`
-   - `lcd.c`
-   - `led_status.c`
-   - `delay.c`
-4. Ensure all required header files are included in the project search path.
-5. Select the correct LPC2148 device and configure the project clock settings to match the hardware.
-6. Build the project and resolve any toolchain or hardware-specific configuration issues.
-7. Connect the LPC2148 board and use Flash Magic to program the generated HEX file.
-8. Connect the LCD, keypad, LDR circuit, interrupt button, and LED according to the verified circuit connections.
+2. Open Keil µVision and create/open an LPC2148 project.
+3. Add the C source files from `firmware/` to the project.
+4. Add `firmware/` to the compiler's header-file include/search path.
+5. Select the correct LPC2148 device and configure startup code and clock settings for your board.
+6. Build the project and resolve any toolchain-specific configuration issues.
+7. Program the generated HEX file to the LPC2148 using Flash Magic or a compatible programmer.
+8. Connect the LCD, keypad, LDR circuit, interrupt input, and LED according to the verified pin mapping.
 
-## Current Limitations / Notes
+## Limitations and Future Enhancements
 
-- The streetlight operating hours and LDR voltage threshold are hard-coded in `led_status.c`.
-- The RTC edit menu currently supports hours, minutes, and seconds; date-related editing is not implemented in the current menu.
-- The buzzer is mentioned in the abstract's hardware requirements but has no control implementation in the current source files.
-- The LCD pin definitions should be checked against the actual circuit before programming and testing.
-- ADC voltage depends on the LDR voltage-divider circuit, supply voltage, and sensor orientation; calibrate the threshold for the actual setup.
+- Streetlight operating hours and the LDR threshold are hard-coded.
+- The keypad edits RTC hours, minutes, and seconds; it does not configure the streetlight schedule.
+- Date and calendar editing are not included in the current menu.
+- Buzzer control is not present in the current source code.
+- The LCD RW/EN pin definitions require hardware verification.
+- LDR threshold calibration may be needed for the actual sensor circuit and installation.
 
-## Expected Outcome
-
-The system displays real-time clock information and ambient-light voltage. During the configured night-time window, the streetlight LED turns ON when the LDR voltage crosses the firmware threshold. During other conditions, the LED remains OFF. The user can invoke the interrupt-driven keypad menu to update RTC time values.
-
-## Future Enhancements
-
-- Add keypad configuration for streetlight ON and OFF timings.
-- Add date, day, month, and year editing.
-- Add buzzer alerts or status indication if required by the final hardware design.
-- Add calibration options for the LDR threshold.
-- Extend the controller to manage multiple streetlight units.
+Possible future improvements include configurable ON/OFF schedules, adjustable LDR thresholds, calendar editing, buzzer/status indication, and control of multiple streetlights.
 
 ## Author
 
@@ -130,4 +144,4 @@ The system displays real-time clock information and ambient-light voltage. Durin
 
 ---
 
-*Project title: Adaptive Street Light Control Using Time and Environmental Illumination*
+**Project:** Adaptive Street Light Control Using Time and Environmental Illumination
