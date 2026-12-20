@@ -600,4 +600,5 @@ By considering both time and actual environmental light conditions, the system a
 ## Author and Contributions 
 
 B UDAY KUMAR REDDY 
+
 Embedded Systems | ARM7 (LPC2148) | Embedded C | Microcontrollers | IoT
