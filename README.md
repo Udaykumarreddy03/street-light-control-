@@ -6,6 +6,45 @@ An Embedded C project using the **LPC2148 ARM7 microcontroller** to control a st
 
 The controller reads the current time from the LPC2148 RTC and measures the LDR sensor output through ADC0 channel 0. It compares the time and measured voltage against conditions defined in the firmware, then switches an active-low LED to represent the streetlight. A 16×2 LCD displays the time, LDR voltage, and LED status.
 
+## System Block Diagram
+
+The following block diagram shows the main inputs, controller, and outputs of the implemented system.
+
+```mermaid
+flowchart LR
+    subgraph Inputs
+        RTC[Real-Time Clock]
+        LDR[LDR Sensor]
+        KP[4x4 Matrix Keypad]
+        PB[Push Button]
+    end
+
+    subgraph Controller
+        MCU[LPC2148 ARM7 Microcontroller]
+        ADC[Internal ADC]
+        LOGIC[Time and Light-Level Decision]
+        EDIT[RTC Time-Edit Menu]
+    end
+
+    subgraph Outputs
+        LCD[16x2 LCD Display]
+        LED[Streetlight LED]
+    end
+
+    RTC --> MCU
+    LDR --> ADC
+    ADC --> MCU
+    KP --> EDIT
+    PB -->|EINT0 interrupt| MCU
+    MCU --> EDIT
+    EDIT -->|Updated time| MCU
+    MCU --> LOGIC
+    LOGIC -->|LED ON/OFF| LED
+    MCU -->|Time, LDR voltage, status| LCD
+```
+
+**Diagram flow:** The RTC supplies the current time, while the LDR signal is sampled by the LPC2148 ADC. The controller evaluates the time and illumination conditions to switch the streetlight LED. The LCD displays system information. The push button triggers EINT0, allowing the keypad menu to edit the RTC time.
+
 ## Features
 
 - RTC-based timekeeping and HH:MM:SS display.
@@ -57,11 +96,13 @@ Otherwise, the LED is turned OFF. These are fixed firmware conditions, not value
 
 ## Repository Structure
 
-All embedded source and header files are grouped in the `firmware/` directory. The README remains at the repository root.
+All embedded source and header files are grouped in the `firmware/` directory. The block diagram source is stored in `docs/`.
 
 ```text
 street-light-control-/
 ├── README.md
+├── docs/
+│   └── block_diagram.mmd
 └── firmware/
     ├── maiin.c
     ├── funs.c
@@ -71,17 +112,7 @@ street-light-control-/
     ├── kpm2.c
     ├── lcd.c
     ├── delay.c
-    ├── defines.h
-    ├── types.h
-    ├── funs.h
-    ├── edit.h
-    ├── eint.h
-    ├── led_status.h
-    ├── kpm.h
-    ├── kpm_defines.h
-    ├── lcd.h
-    ├── lcd_definesh.h
-    └── delay.h
+    └── Header files...
 ```
 
 ### File descriptions
@@ -97,6 +128,7 @@ street-light-control-/
 | `lcd.c` | LCD initialization and display utility functions |
 | `delay.c` | Software delay routines |
 | Header files | Function declarations, pin definitions, data types, and macros |
+| `docs/block_diagram.mmd` | Editable Mermaid source for the system block diagram |
 
 ## Pin Configuration
 

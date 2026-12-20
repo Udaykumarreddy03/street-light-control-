@@ -1,0 +1,30 @@
+flowchart LR
+    subgraph Inputs
+        RTC[Real-Time Clock]
+        LDR[LDR Sensor]
+        KP[4x4 Matrix Keypad]
+        PB[Push Button]
+    end
+
+    subgraph Controller
+        MCU[LPC2148 ARM7 Microcontroller]
+        ADC[Internal ADC]
+        LOGIC[Time and Light-Level Decision]
+        EDIT[RTC Time-Edit Menu]
+    end
+
+    subgraph Outputs
+        LCD[16x2 LCD Display]
+        LED[Streetlight LED]
+    end
+
+    RTC --> MCU
+    LDR --> ADC
+    ADC --> MCU
+    KP --> EDIT
+    PB -->|EINT0 interrupt| MCU
+    MCU --> EDIT
+    EDIT -->|Updated time| MCU
+    MCU --> LOGIC
+    LOGIC -->|LED ON/OFF| LED
+    MCU -->|Time, LDR voltage, status| LCD
