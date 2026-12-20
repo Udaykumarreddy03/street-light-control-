@@ -595,4 +595,9 @@ This project concept can be used in:
 
 The RTC defines the permitted operating period, while the LDR determines whether the surrounding environment requires artificial illumination.
 
-By considering both time and actual environmental light conditions, the system avoids switching ON streetlights unnecessarily when natural daylight is sufficient.
+By considering both time and actual environmental light conditions, the system avoids switching ON streetlights unnecessarily when natural daylight is sufficient. 
+
+## Author and Contributions 
+
+B UDAY KUMAR REDDY 
+Embedded Systems | ARM7 (LPC2148) | Embedded C | Microcontrollers | IoT
