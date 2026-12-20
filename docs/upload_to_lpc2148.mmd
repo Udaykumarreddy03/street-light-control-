@@ -1,0 +1,20 @@
+flowchart TD
+    A[Write Embedded C source] --> B[Open Keil uVision]
+    B --> C[Select LPC2148 target and startup support]
+    C --> D[Add all firmware C files and include headers]
+    D --> E[Build project]
+    E --> F{Build successful?}
+    F -- No --> G[Correct compile or linker errors]
+    G --> E
+    F -- Yes --> H[Generate HEX output]
+    H --> I[Connect LPC2148 board to PC using supported ISP serial interface]
+    I --> J[Power board and configure ISP / boot mode]
+    J --> K[Open Flash Magic]
+    K --> L[Select LPC2148 device, COM port and oscillator settings]
+    L --> M[Load generated HEX file]
+    M --> N[Start programming]
+    N --> O{Programming successful?}
+    O -- No --> P[Check cable, COM port, boot mode and power]
+    P --> K
+    O -- Yes --> Q[Return board to normal run mode and reset]
+    Q --> R[Verify LCD, LDR input and streetlight LED]

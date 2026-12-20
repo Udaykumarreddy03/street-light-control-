@@ -1,0 +1,27 @@
+flowchart TB
+    subgraph Inputs
+        RTC[On-chip RTC]
+        LDR[LDR voltage divider]
+        KEYPAD[4x4 matrix keypad]
+        BUTTON[Push button / EINT0]
+    end
+    subgraph Processing["LPC2148 ARM7"]
+        ADC[ADC0 channel 0]
+        APP[Embedded C main program]
+        TIME[RTC time service]
+        MENU[RTC editing menu]
+        DECISION[Time and illumination decision logic]
+    end
+    subgraph Outputs
+        DISPLAY[16x2 LCD]
+        LIGHT[Streetlight LED]
+    end
+    RTC --> TIME --> APP
+    LDR --> ADC --> APP
+    BUTTON -->|External interrupt| APP
+    APP --> MENU
+    KEYPAD --> MENU
+    MENU -->|Updated hours, minutes, seconds| TIME
+    APP --> DECISION
+    DECISION -->|Active-low output| LIGHT
+    APP -->|Time, LDR voltage, LED status| DISPLAY

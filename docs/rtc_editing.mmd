@@ -1,0 +1,16 @@
+flowchart TD
+    A[Normal monitoring loop] --> B{EINT0 button pressed?}
+    B -- No --> A
+    B -- Yes --> C[Interrupt service routine sets edit flag]
+    C --> D[Main loop detects edit flag]
+    D --> E[Display RTC editing menu on LCD]
+    E --> F[User selects hour, minute or second using keypad]
+    F --> G[Read numeric value from keypad]
+    G --> H{Value within valid range?}
+    H -- No --> I[Display invalid value / request entry again]
+    I --> F
+    H -- Yes --> J[Update selected RTC field]
+    J --> K{Edit another field?}
+    K -- Yes --> F
+    K -- No --> L[Clear edit flag and return to monitoring]
+    L --> A

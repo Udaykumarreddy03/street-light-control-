@@ -1,0 +1,9 @@
+flowchart LR
+    MCU["LPC2148 GPIO"]
+    LCD["16x2 Character LCD"]
+    MCU -->|"P0.8 to P0.15 : D0 to D7"| LCD
+    MCU -->|"P0.16 : RS (as defined)"| LCD
+    MCU -->|"P0.17 : RW (as defined)"| LCD
+    MCU -->|"P0.17 : EN (as defined)"| LCD
+    NOTE["Important: current lcd_definesh.h assigns RW and EN to the same P0.17 pin. Verify and correct the wiring / pin definitions before hardware use."]
+    LCD --- NOTE

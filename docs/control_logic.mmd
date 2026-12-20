@@ -1,0 +1,8 @@
+flowchart TD
+    A[Get RTC hour and LDR voltage] --> B{Hour > 17 OR hour < 7?}
+    B -- No --> C[LED OFF]
+    B -- Yes --> D{LDR voltage > 1.5 V?}
+    D -- No --> C
+    D -- Yes --> E[LED ON: drive active-low output LOW]
+    C --> F[Update LCD status]
+    E --> F

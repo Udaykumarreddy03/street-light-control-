@@ -1,0 +1,18 @@
+flowchart TD
+    START([Power ON / Reset]) --> INIT[Initialize GPIO, LCD, RTC, ADC, keypad and EINT0]
+    INIT --> READ[Read RTC time]
+    READ --> SAMPLE[Read LDR using ADC0]
+    SAMPLE --> CONVERT[Convert ADC result to voltage]
+    CONVERT --> EDIT{RTC edit flag set?}
+    EDIT -- Yes --> MENU[Run keypad RTC editing menu]
+    MENU --> REFRESH[Refresh RTC values]
+    EDIT -- No --> CHECK[Check time and LDR conditions]
+    REFRESH --> CHECK
+    CHECK --> NIGHT{Hour greater than 17 or less than 7?}
+    NIGHT -- No --> OFF[Turn LED OFF]
+    NIGHT -- Yes --> LIGHT{LDR voltage greater than 1.5 V?}
+    LIGHT -- Yes --> ON[Turn active-low LED ON]
+    LIGHT -- No --> OFF
+    ON --> LCD[Update LCD: time, LDR voltage and LED status]
+    OFF --> LCD
+    LCD --> READ
